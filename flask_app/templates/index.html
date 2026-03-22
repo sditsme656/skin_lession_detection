@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Upload — Skin Lesion Detector{% endblock %}
+
+{% block content %}
+<div class="upload-card">
+    <h1>&#128300; Skin Lesion Analysis</h1>
+    <p>Upload a dermoscopic skin image for AI-assisted lesion analysis.</p>
+
+    <form action="{{ url_for('main.analyse') }}" method="POST" enctype="multipart/form-data">
+        <div class="file-drop-area">
+            <label for="image-input" class="file-label">
+                <span class="file-icon">&#128206;</span>
+                <span>Drag &amp; drop or click to select an image</span>
+                <span class="file-hint">JPG, JPEG, or PNG &mdash; max 16 MB</span>
+            </label>
+            <input type="file" name="image" id="image-input" accept=".jpg,.jpeg,.png" required>
+        </div>
+
+        <div class="preview-container">
+            <img id="preview" src="" alt="Preview" style="display:none;">
+        </div>
+
+        <button type="submit" class="btn-primary">Analyse Lesion</button>
+    </form>
+
+    <p class="disclaimer">
+        &#9888;&#65039; This tool is for educational use only. It is not a medical
+        diagnostic tool. Always consult a qualified dermatologist.
+    </p>
+</div>
+{% endblock %}

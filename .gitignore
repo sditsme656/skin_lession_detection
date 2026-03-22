@@ -1,0 +1,36 @@
+# Model weights — too large for git
+*.pt
+*.pth
+*.h5
+models/weights/*
+!models/weights/.gitkeep
+models/weights/hf_cache/
+
+# Flask uploads — process in memory only
+flask_app/static/uploads/*
+!flask_app/static/uploads/.gitkeep
+
+# Dataset — download separately
+data/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+.env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# YOLO training output
+runs/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Evaluation outputs
+evaluate_*.png

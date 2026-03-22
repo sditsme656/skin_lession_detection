@@ -1,0 +1,67 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "\u25b6 Streamlit Demo",
+            "type": "python",
+            "request": "launch",
+            "module": "streamlit",
+            "args": ["run", "streamlit_app.py", "--server.port", "8501"],
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "\u25b6 Flask Production App",
+            "type": "python",
+            "request": "launch",
+            "program": "${workspaceFolder}/run_flask.py",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "\u2b07 Download Pretrained Models",
+            "type": "python",
+            "request": "launch",
+            "program": "${workspaceFolder}/scripts/download_models.py",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "\ud83d\udd27 Train U-Net (scratch)",
+            "type": "python",
+            "request": "launch",
+            "program": "${workspaceFolder}/training/scratch/train_unet.py",
+            "args": ["--img_dir", "data/images", "--mask_dir", "data/masks"],
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "\ud83d\udd27 Train CNN (scratch)",
+            "type": "python",
+            "request": "launch",
+            "program": "${workspaceFolder}/training/scratch/train_cnn.py",
+            "args": ["--img_dir", "data/images", "--meta_csv", "data/HAM10000_metadata.csv"],
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "\u26a1 Fine-tune U-Net",
+            "type": "python",
+            "request": "launch",
+            "program": "${workspaceFolder}/training/finetune/finetune_unet.py",
+            "args": ["--img_dir", "data/images", "--mask_dir", "data/masks"],
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "\u26a1 Fine-tune CNN",
+            "type": "python",
+            "request": "launch",
+            "program": "${workspaceFolder}/training/finetune/finetune_cnn.py",
+            "args": ["--img_dir", "data/images", "--meta_csv", "data/HAM10000_metadata.csv"],
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "\ud83e\uddea Run All Tests",
+            "type": "python",
+            "request": "launch",
+            "module": "pytest",
+            "args": ["tests/", "-v", "--tb=short"],
+            "console": "integratedTerminal"
+        }
+    ]
+}

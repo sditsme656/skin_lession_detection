@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Results — Skin Lesion Detector{% endblock %}
+
+{% block content %}
+<div id="result-page" class="result-container">
+
+    {% if ctx.status != "success" %}
+        <div class="alert">{{ ctx.message }}</div>
+        <div class="image-grid" style="grid-template-columns: 1fr;">
+            <div>
+                <img src="data:image/png;base64,{{ ctx.annotated_b64 }}" alt="Detection">
+                <p class="img-caption">Detection</p>
+            </div>
+        </div>
+    {% else %}
+        <h1>&#128202; Analysis Results</h1>
+
+        <!-- 4-image grid -->
+        <div class="image-grid">
+            <div>
+                <img src="data:image/png;base64,{{ ctx.annotated_b64 }}" alt="Detection">
+                <p class="img-caption">Detection</p>
+            </div>
+            <div>
+                <img src="data:image/png;base64,{{ ctx.roi_b64 }}" alt="ROI">
+                <p class="img-caption">Region of interest</p>
+            </div>
+            <div>
+                <img src="data:image/png;base64,{{ ctx.mask_b64 }}" alt="Mask">
+                <p class="img-caption">Segmentation mask</p>
+            </div>
+            <div>
+                <img src="data:image/png;base64,{{ ctx.heatmap_b64 }}" alt="Grad-CAM">
+                <p class="img-caption">AI attention (Grad-CAM)</p>
+            </div>
+        </div>
+
+        <!-- PRIMARY DIAGNOSIS -->
+        <div class="diagnosis-section">
+            <h2>&#128300; Diagnosis: {{ ctx.class_label }}</h2>
+            <p class="description">{{ ctx.class_description }}</p>
+            <p class="confidence">Confidence: {{ ctx.confidence_pct }}</p>
+
+            <h3>All class probabilities</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Full Name</th>
+                        <th>Probability</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for code, info in ctx.all_probs.items() %}
+                    <tr>
+                        <td>{{ code }}</td>
+                        <td>{{ info.label }}</td>
+                        <td>{{ info.pct }}</td>
+                        <td>
+                            <div class="prob-bar-bg">
+                                <div class="prob-bar" style="width: {{ info.bar_width }}%;"></div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- SECONDARY RISK BADGE -->
+        <div class="risk-section">
+            <span class="risk-badge risk-{{ ctx.risk_level|lower }}">
+                {{ ctx.risk_level }} RISK
+            </span>
+            <p class="risk-caption">Derived from diagnosis class. Not a medical assessment.</p>
+        </div>
+
+        <!-- Metrics table -->
+        <div class="metrics-section">
+            <h3>Metrics</h3>
+            <table>
+                <tr>
+                    <th>Diagnosis conf.</th>
+                    <th>YOLO conf.</th>
+                    <th>Area (px)</th>
+                    <th>Circularity</th>
+                    <th>Asymmetry</th>
+                </tr>
+                <tr>
+                    <td>{{ ctx.confidence_pct }}</td>
+                    <td>{{ ctx.yolo_confidence_pct }}</td>
+                    <td>{{ ctx.features.lesion_area }}</td>
+                    <td>{{ "%.3f"|format(ctx.features.circularity) }}</td>
+                    <td>{{ "%.3f"|format(ctx.features.asymmetry) }}</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Colour swatch -->
+        <div class="colour-section">
+            <div class="colour-swatch"
+                 style="background: rgb({{ ctx.mean_r }}, {{ ctx.mean_g }}, {{ ctx.mean_b }});">
+            </div>
+            <p class="colour-caption">
+                Mean lesion colour &mdash; R:{{ ctx.mean_r }} G:{{ ctx.mean_g }} B:{{ ctx.mean_b }}
+            </p>
+        </div>
+
+        <!-- Download & navigate -->
+        <div class="actions-section">
+            <a href="{{ url_for('main.download_report') }}" class="btn-primary">
+                &#11015;&#65039; Download Report (JSON)
+            </a>
+            <a href="{{ url_for('main.index') }}" class="btn-secondary">
+                Analyse another image
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
