@@ -37,6 +37,44 @@ The system takes a dermoscopic skin image as input and runs it through **3 seque
 **Primary output**: 7-class diagnosis (e.g., "Melanoma") with per-class probability bars.
 **Secondary output**: Derived risk badge (Low / Medium / High) based on the diagnosed class.
 
+## Flow Diagram
+
+```mermaid
+flowchart TD
+    A["📷 Upload Skin Image"] --> B["YOLOv8-nano\nObject Detection"]
+    B -->|Bounding Box| C{"Lesion\nDetected?"}
+    C -->|No| D["Use Full Image\nas Fallback"]
+    C -->|Yes| E["Crop Lesion\nRegion"]
+    D --> F
+    E --> F["U-Net\nSegmentation"]
+    F -->|Binary Mask| G["Overlay Mask\non Image"]
+    F --> H["MobileNetV3-Small\nClassification"]
+    H -->|Class Probabilities| I["Map to Diagnosis\n7 HAM10000 Classes"]
+    I --> J{"Risk Level\nAssignment"}
+    J -->|"mel"| K["🔴 High Risk"]
+    J -->|"bcc / akiec"| L["🟠 Medium Risk"]
+    J -->|"nv / bkl / df / vasc"| M["🟢 Low Risk"]
+    K --> N["Generate Results"]
+    L --> N
+    M --> N
+    G --> N
+    N --> O["Grad-CAM\nHeatmap"]
+    N --> P["Probability\nBar Chart"]
+    N --> Q["Feature\nExtraction"]
+    O --> R["📊 Results Dashboard\nStreamlit / Flask"]
+    P --> R
+    Q --> R
+
+    style A fill:#4A90D9,color:#fff
+    style B fill:#E8745A,color:#fff
+    style F fill:#E8745A,color:#fff
+    style H fill:#E8745A,color:#fff
+    style K fill:#D9534F,color:#fff
+    style L fill:#F0AD4E,color:#fff
+    style M fill:#5CB85C,color:#fff
+    style R fill:#4A90D9,color:#fff
+```
+
 ## Project Structure
 
 ```
